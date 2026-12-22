@@ -5,6 +5,7 @@ services:
     image: popping-over:${COMMIT:?set by deploy/remote.sh}
     ports: ["127.0.0.1:${PORT:-9140}:9000"]   # only the web server on this machine can reach it
     volumes: ["data:/data"]
+    environment: { BASE_PATH: "${BASE_PATH-/games/popping}" }   # where players find it; empty for a domain of its own
     restart: unless-stopped
     init: true
     read_only: true

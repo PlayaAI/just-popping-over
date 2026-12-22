@@ -1,5 +1,5 @@
 // The full two-rider story through the real server and the real client netcode, over deliberately bad connections. `story.js [home|far|awful] [short|scenic]`
-// LIVE=https://popping.example.org plays against a deployed server instead, over the real line, with two dropped connections. Needs Node 22.
+// LIVE=https://example.org/games/popping plays against a deployed server instead, over the real line, with two dropped connections. Needs Node 22.
 import { spawn } from 'node:child_process'; import { mkdtempSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
 import { RemoteSession } from '../src/client/net.js'; import type { Held, State } from '../src/shared/types.js'; import { Duo, story } from './duo.js'; import { lag, ROADS, type Lag } from './lag.js';
 const [road='far',route='short']=process.argv.slice(2); const PORT=20000+Math.floor(Math.random()*20000),zz=(n:number)=>new Promise<void>(r=>setTimeout(r,n)); const ok=(c:any,m:string)=>{ if(!c) throw new Error(m); };

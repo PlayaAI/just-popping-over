@@ -50,11 +50,11 @@ Settings also has reduced motion, low flash, text size, separate volumes and mut
 
 ## How it ships
 
-GitHub's `main` branch is the truth. The server runs one known commit of it, in its own container, next to the other sites and apart from them.
+`PlayaAI/just-popping-over` is the main repository. The server runs one known commit of its `main` branch, in its own container. The builder keeps a copy, updated on every deploy. `PLAYA_AI.md` explains the pattern.
 
 1. Work on a branch and open a pull request. GitHub runs every test, including two riders playing the whole story, and builds the container.
 2. Merge to `main`.
-3. From a clone, on a computer that can log in to the server:
+3. From a clone, on a computer signed in to both GitHub accounts and able to log in to the server:
 
 ```
 ./deploy/deploy.sh             # ship the latest main
@@ -62,13 +62,13 @@ GitHub's `main` branch is the truth. The server runs one known commit of it, in 
 ./deploy/deploy.sh rollback    # back to the one before
 ```
 
-It refuses if the tests haven't passed, or if someone is mid-ride (`FORCE=1` overrides that). If the new version doesn't come up healthy, it puts the old one back by itself. **A deploy ends any ride in progress**, because rides live in memory. For the same reason, run one copy only.
+It refuses if GitHub's tests haven't passed, or if someone is mid-ride (`FORCE=1` overrides that). If the new version doesn't come up healthy, it puts the old one back by itself. **A deploy ends any ride in progress**, because rides live in memory. For the same reason, run one copy only.
 
-4. Check it for real: `LIVE=https://popping.playa-ai.org npm run test:live` plays the whole story against the live server. It takes about 7 minutes and needs Node 22.
+4. Check it for real: `LIVE=https://deep.playa-ai.org/games/popping npm run test:live` plays the whole story against the live server. It takes about 7 minutes and needs Node 22.
 
 ### First time on a server
 
-Needs Docker and a web server that handles HTTPS. Point the subdomain's DNS at the server, add `deploy/Caddyfile` to its Caddy config and reload Caddy, then run `deploy.sh`. The container listens on 127.0.0.1:9140 only. The defaults (`SERVER=playa-vps`, `DIR=apps/popping-over`, `PORT=9140`) can be overridden.
+Needs Docker and a web server that handles HTTPS. Run `deploy.sh`, then on the server run `sudo bash ~/apps/popping-over/add-to-caddy.sh deep.playa-ai.org /games/popping 9140` once. To move to a domain of its own later, set `BASE_PATH` to empty in `compose.yml` and send the whole domain to the port. The container listens on 127.0.0.1:9140 only. The defaults (`SERVER=playa-vps`, `DIR=apps/popping-over`, `PORT=9140`) can be overridden.
 
 Suggestions and gifts live in the Docker volume `popping-over_data` and survive deploys. **Nothing backs that volume up yet.**
 
@@ -80,7 +80,7 @@ Suggestions and gifts live in the Docker volume `popping-over_data` and survive 
 | `HOST` | 0.0.0.0 | |
 | `DATA_DIR` | `./data` | `/data` in the container |
 | `TRUST_PROXY` | off | `1` behind exactly one proxy you control. The container sets it |
-| `BASE_PATH` | none | Only if your proxy passes a path through instead of stripping it |
+| `BASE_PATH` | none | The path players see. `/games/popping` in the container |
 
 Each rider uses about 30 KB a second. There are no accounts and no matchmaking: a ride's code is its only key. If a friend loses their tab, they can open the link again and take their seat back. Empty rides expire after 15 minutes.
 
