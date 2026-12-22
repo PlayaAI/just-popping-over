@@ -1,0 +1,50 @@
+# Test report, 22 December 2026
+
+Everything ran on one Linux machine with Node 22 and headless Chromium using software graphics.
+
+**Two people have not yet played this over the real internet.** The bad connections below were simulated on one machine, and it has not run on the real server yet.
+
+## Two riders, start to postcard
+
+Two scripted riders played the whole story through the real server, using the game's own network code. Each run had five breaks: three dropped connections (one of them both riders at once) and two that went silent without closing.
+
+| Connection | Route | Round trip | Result |
+|---|---|---|---|
+| Good home internet | Short way | about 55 ms | Passed |
+| Far apart | Short way | about 190 ms | Passed |
+| Far apart | Scenic way | about 185 ms | Passed |
+| Awful, with stalls | Short way | 300 ms and up, spikes over 700 ms | Passed. Visibly jerky |
+| Two real browser windows, key presses, two drops | Short way | about 220 ms | Passed |
+
+After every run both riders held the same postcard. In the first four, the ground was also checked empty and both riders had picked something up.
+
+## Everything else
+
+| Suite | Result |
+|---|---|
+| Type check | Clean |
+| Game rules (`npm test`) | 26 of 26 passed |
+| Server and inbox (`npm run test:net`) | 10 of 10 passed |
+| Browser (`npm run test:browser`): co-op opening, full solo, suggestion booth | 3 of 3 passed, no page errors |
+| Behind real nginx with HTTPS | Co-op opening passed under a path (/octopus/). The booth passed at the top of a domain |
+| Deploy script | Tested on a local Docker: deploy, status, rollback, refusing while someone rides, and putting the old version back when the new one is broken |
+
+## Found and fixed in this round
+
+- A connection that died silently was never noticed. The screen stayed frozen for the 20 seconds the test waited. It now reconnects by itself after about 5 seconds.
+- In the finale, a rider without a planted lamp could not pick up the sequin a friend was lighting.
+- A friend who closed their tab was locked out of their own ride. The link now gives them their seat back.
+- A frozen or hidden tab kept pulling the wagon. It now lets go after about a second.
+- Someone hosting on localhost got an invite link that pointed at the friend's own computer.
+- On a slow line, skipped updates could leave the two screens disagreeing.
+- Uneven connections made movement stutter. Playback now adapts to the line.
+- Aiming her eye overshot on a slow line. Taps now nudge, holds sweep.
+
+## Not verified
+
+- Two people, two devices, the real internet, and the real server.
+- How long it takes people, or whether it's fun. The scripted riders take about 7 minutes without stopping. 15 to 20 is an estimate.
+- Frame rate on real graphics hardware.
+- Firefox, Safari, Edge, phones and touch controls.
+- How the audio sounds.
+- Accessibility with real users, including screen readers.

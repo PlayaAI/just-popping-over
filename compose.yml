@@ -1,0 +1,17 @@
+# One instance only: rides live in memory.
+name: popping-over
+services:
+  game:
+    image: popping-over:${COMMIT:?set by deploy/remote.sh}
+    ports: ["127.0.0.1:${PORT:-9140}:9000"]   # only the web server on this machine can reach it
+    volumes: ["data:/data"]
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    logging: { driver: json-file, options: { max-size: 5m, max-file: "3" } }
+volumes:
+  data:

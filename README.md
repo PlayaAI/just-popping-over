@@ -1,0 +1,129 @@
+# Just Popping Over to 9:00
+
+*Your bike has other plans.*
+
+Two bikes, eight arms, one headlamp. A side-on pixel-art adventure for one rider and an NPC, or two riders on two devices.
+
+## Play it
+
+**Solo, no install:** open `dist/index.html` in a desktop browser. It is one file, needs no network and never calls out. Your tow partner is Cricket, an NPC, and labelled as one.
+
+**With the server (needed for two riders):** install Node 20 or newer, then in this folder:
+
+```
+npm install
+npm run play
+```
+
+Open http://localhost:9000. A prebuilt copy is included, so if you haven't changed any code, `node dist/server.js` alone works too, with no install.
+
+**Two devices on the same Wi-Fi**
+
+1. Run the commands above on one computer. It prints a line like `Same Wi-Fi: http://192.168.1.20:9000`.
+2. Both devices open **that** address. (`localhost` only works on the computer running the server.)
+3. Rider one clicks **Invite a friend**, then **Start the ride**, and shares the link or the five-letter code.
+4. Rider two opens the link, or types the code and clicks **Join ride**.
+
+If the second device can't connect, the host's firewall is blocking Node on port 9000. Guest Wi-Fi often blocks device-to-device traffic too.
+To use another port: `PORT=8080 npm start` (PowerShell: `$env:PORT=8080; npm start`).
+
+## Controls
+
+All remappable in Settings.
+
+| Key | Does |
+|---|---|
+| WASD or arrows | Walk, pedal, pull and steer |
+| Space | Brake |
+| E | Interact, mount, hitch |
+| F | Fold your four arms (hold, or toggle in Settings) |
+| G | Solo: fold Cricket's four |
+| Q | Swap sides at a stop |
+| P | Parking brake |
+| L | Lock or unlock your bike |
+| B | Bell, or ping a find |
+| 1 to 9 | Pick a dialogue line, or gesture |
+| R | Help, and the friendly local reset |
+| Tab / Esc | Paper map / menu |
+
+Settings also has reduced motion, low flash, text size, separate volumes and mute. No cue depends on colour, sound or voice chat.
+
+## How it ships
+
+GitHub's `main` branch is the truth. The server runs one known commit of it, in its own container, next to the other sites and apart from them.
+
+1. Work on a branch and open a pull request. GitHub runs every test, including two riders playing the whole story, and builds the container.
+2. Merge to `main`.
+3. From a clone, on a computer that can log in to the server:
+
+```
+./deploy/deploy.sh             # ship the latest main
+./deploy/deploy.sh status      # which commit is live
+./deploy/deploy.sh rollback    # back to the one before
+```
+
+It refuses if the tests haven't passed, or if someone is mid-ride (`FORCE=1` overrides that). If the new version doesn't come up healthy, it puts the old one back by itself. **A deploy ends any ride in progress**, because rides live in memory. For the same reason, run one copy only.
+
+4. Check it for real: `LIVE=https://popping.playa-ai.org npm run test:live` plays the whole story against the live server. It takes about 7 minutes and needs Node 22.
+
+### First time on a server
+
+Needs Docker and a web server that handles HTTPS. Point the subdomain's DNS at the server, add `deploy/Caddyfile` to its Caddy config and reload Caddy, then run `deploy.sh`. The container listens on 127.0.0.1:9140 only. The defaults (`SERVER=playa-vps`, `DIR=apps/popping-over`, `PORT=9140`) can be overridden.
+
+Suggestions and gifts live in the Docker volume `popping-over_data` and survive deploys. **Nothing backs that volume up yet.**
+
+### Settings
+
+| Variable | Default | |
+|---|---|---|
+| `PORT` | 9000 | |
+| `HOST` | 0.0.0.0 | |
+| `DATA_DIR` | `./data` | `/data` in the container |
+| `TRUST_PROXY` | off | `1` behind exactly one proxy you control. The container sets it |
+| `BASE_PATH` | none | Only if your proxy passes a path through instead of stripping it |
+
+Each rider uses about 30 KB a second. There are no accounts and no matchmaking: a ride's code is its only key. If a friend loses their tab, they can open the link again and take their seat back. Empty rides expire after 15 minutes.
+
+## The suggestion inbox
+
+Cards are saved in `DATA_DIR/inbox.json` on the server. No web address lists them. On that machine:
+
+```
+npm run inbox -- list
+npm run inbox -- show SPOKE-XXXXXXXX
+npm run inbox -- review SPOKE-XXXXXXXX approved
+npm run inbox -- review SPOKE-XXXXXXXX published
+npm run --silent inbox -- export csv > cards.csv
+```
+
+A card must be approved before it can be published to the public board. 
+
+On the server:
+
+```
+docker exec popping-over-game-1 node scripts/inbox.mjs list
+```
+
+## Tests
+
+```
+npm run check
+npm test
+npm run test:net
+npx playwright install chromium    # once
+npm run test:browser
+npm run test:story                 # both riders, start to finish, on bad connections; about 7 minutes
+```
+
+See `TEST_REPORT.md` for results and `DESIGN_NOTES.md` for what was held back.
+
+## Third-party pieces
+
+PixiJS and ws (MIT), and the Pixelify Sans font (SIL Open Font License). All are bundled into `dist/`.
+
+## Where things are
+
+- `src/shared/world.ts` is the whole game: rules, story, cleanup. It runs in the browser for solo and on the server for two.
+- `src/shared/data.ts` holds the street, props and the 12 pieces of MOOP.
+- `src/client/scene.ts` and `src/client/art/` draw everything. All art is painted by code and all sound is synthesised.
+- `src/server/` is rooms, sockets and the inbox.

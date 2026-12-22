@@ -1,0 +1,5 @@
+# Add to the server's Caddy config. Caddy gets the certificate and passes WebSockets through by itself.
+popping.playa-ai.org {
+	encode gzip
+	reverse_proxy 127.0.0.1:9140
+}

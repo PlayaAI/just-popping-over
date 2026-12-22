@@ -1,0 +1,20 @@
+// Bundles the client into one self-contained HTML file, plus the Node server. No dev server, no magic.
+import { build } from 'esbuild';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+mkdirSync('dist/tests', { recursive: true });
+const tests = process.argv.includes('--tests');
+const node = { bundle: true, platform: 'node', format: 'esm', target: 'node20', packages: 'external', logLevel: 'warning' };
+if (existsSync('src/client/main.ts')) {
+  const r = await build({ entryPoints: ['src/client/main.ts'], bundle: true, format: 'iife', target: 'es2022', minify: true, write: false, legalComments: 'none', logLevel: 'warning' });
+  const js = r.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
+  const font = (w) => readFileSync(`node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-${w}-normal.woff2`).toString('base64');
+  const css = readFileSync('src/client/style.css', 'utf8').replace('FONT400', () => font(400)).replace('FONT600', () => font(600));
+  const html = readFileSync('src/client/index.html', 'utf8').replace('/*CSS*/', () => css).replace('/*JS*/', () => js);
+  writeFileSync('dist/index.html', html);
+  console.log('dist/index.html', (html.length / 1024).toFixed(0) + ' KB');
+}
+// ws is bundled so the built server runs with plain Node and no npm install.
+if (existsSync('src/server/index.ts')) await build({ ...node, packages: 'bundle', external: ['bufferutil', 'utf-8-validate'], banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" }, entryPoints: ['src/server/index.ts'], outfile: 'dist/server.js' });
+if (tests) for (const t of ['sim', 'net', 'story', 'browser']) if (existsSync(`tests/${t}.ts`)) await build({ ...node, entryPoints: [`tests/${t}.ts`], outfile: `dist/tests/${t}.js` });
+
+if (tests) await build({ entryPoints: ['tests/tour.ts'], bundle: true, format: 'iife', outfile: 'dist/tests/tour.js', logLevel: 'warning' });
