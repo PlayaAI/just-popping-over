@@ -34,6 +34,7 @@ One run got stuck when a rider mounted a bike. That was the test's fake bad conn
 
 ## Found and fixed in this round
 
+- An invite link could be ignored on a slow connection. The page asked the server whether two-player was available and gave up after 2.5 seconds, leaving the friend at the solo menu. The server now says so in the page itself, and the co-op browser test blocks that request to prove it.
 - A connection that died silently was never noticed. The screen stayed frozen for the 20 seconds the test waited. It now reconnects by itself after about 5 seconds.
 - In the finale, a rider without a planted lamp could not pick up the sequin a friend was lighting.
 - A friend who closed their tab was locked out of their own ride. The link now gives them their seat back.
