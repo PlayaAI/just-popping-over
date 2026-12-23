@@ -117,9 +117,11 @@ npm run test:story                 # both riders, start to finish, on bad connec
 
 See `TEST_REPORT.md` for results and `DESIGN_NOTES.md` for what was held back.
 
-## Third-party pieces
+## License
 
-PixiJS and ws (MIT), and the Pixelify Sans font (SIL Open Font License). All are bundled into `dist/`.
+The game is open source under the [MIT license](LICENSE), copyright 2026 Playa AI. Use it, change it, share it. Keep the copyright and license notice with any copy.
+
+The Pixelify Sans font (SIL Open Font License), PixiJS and its helper libraries, and ws are other people's work, bundled into `dist/`. Their licenses are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Where things are
 

@@ -2,6 +2,7 @@
   "name": "just-popping-over-to-900",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Two bikes, eight arms, one headlamp. A 15-20 minute browser co-op adventure.",
   "scripts": {

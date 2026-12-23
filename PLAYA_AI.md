@@ -24,4 +24,4 @@ How Playa AI and a builder share a project. Use the same setup for the next one.
 2. The builder creates an **empty** private repository of the same name. Don't use the Fork button.
 3. Copy `deploy/` and `compose.yml` from here. Change `COPY_REPO`, `DIR`, `PORT` and the `popping-over` names. Pick a port nothing on the server uses.
 4. Whoever deploys needs `gh auth login` for both accounts, and server login. If they can't sign in as the builder, the builder pulls their own copy.
-5. Decide who owns the code and under which licence, and write it in the README. Having a copy doesn't settle that.
+5. Decide who owns the code and under which licence, and write it in the README. Having a copy doesn't settle that. This project is MIT, copyright Playa AI.
