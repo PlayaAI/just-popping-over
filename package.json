@@ -10,7 +10,7 @@
     "start": "node dist/server.js",
     "play": "npm run build && npm start",
     "check": "tsc --noEmit",
-    "test": "node scripts/build.mjs --tests && node dist/tests/sim.js",
+    "test": "node scripts/build.mjs --tests && node dist/tests/sim.js && node dist/tests/guest.js",
     "test:net": "node scripts/build.mjs --tests && node dist/tests/net.js",
     "test:browser": "node scripts/build.mjs --tests && node dist/tests/browser.js",
     "test:story": "node scripts/build.mjs --tests && node dist/tests/story.js far short",

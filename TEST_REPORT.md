@@ -1,4 +1,4 @@
-# Test report, 22 December 2026
+# Test report, 23 December 2026
 
 Everything ran on one Linux machine with Node 22 and headless Chromium using software graphics.
 
@@ -24,9 +24,9 @@ After every run both riders held the same postcard. In the first four, the groun
 | Suite | Result |
 |---|---|
 | Type check | Clean |
-| Game rules (`npm test`) | 26 of 26 passed |
-| Server and inbox (`npm run test:net`) | 10 of 10 passed |
-| Browser (`npm run test:browser`): co-op opening, full solo, suggestion booth | 3 of 3 passed, no page errors |
+| Game rules (`npm test`) | 26 of 26 passed, plus 7 of 7 for the guest version, including full solo stories on both routes |
+| Server and inbox (`npm run test:net`) | 12 of 12 passed, two of them for the guest version |
+| Browser (`npm run test:browser`): co-op opening, full solo, suggestion booth, guest version | 4 of 4 passed, no page errors |
 | Behind real nginx, and behind Caddy with a copy of the live site's settings | Co-op opening and booth passed under a path, and the site's other pages answered as before |
 | Deploy script | Tested on a local Docker: deploy, status, rollback, refusing while someone rides, and putting the old version back when the new one is broken |
 
@@ -46,6 +46,7 @@ One run got stuck when a rider mounted a bike. That was the test's fake bad conn
 
 ## Not verified
 
+- The guest version with two riders all the way to the postcard over a network. Two browser windows were tested through signing, the switch, her eye and the start of the haul. The rest was tested solo.
 - Two people on two devices over the real internet.
 - How long it takes people, or whether it's fun. The scripted riders take about 7 minutes without stopping. 15 to 20 is an estimate.
 - Frame rate on real graphics hardware.

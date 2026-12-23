@@ -44,3 +44,9 @@ input[type=text],textarea,select{background:#fffaf0;color:var(--ink);border:2px 
 @media(max-width:940px){#levers{top:auto;bottom:86px;left:50%}}
 @media(max-width:760px){.title{background:#150d22cc}#tape{max-width:62vw}.card .bk{grid-template-columns:1fr;overflow:auto}.card{width:94vw;aspect-ratio:auto;height:76vh}.card>canvas{height:auto;object-fit:contain}#keys{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.fine{font-size:.9em;opacity:.85;max-width:44ch}#hud.hush #toasts,#hud.hush #keys,#hud.hush #levers{opacity:0;transition:opacity .8s}#hud.hush #tape{display:none}
+[data-edition=guest] .title{gap:14px;justify-content:safe center}[data-edition=guest] h1{font-size:clamp(34px,min(5vw,9vh),66px)}[data-edition=guest] .title .btn{min-height:42px;padding:8px 16px}
+[data-edition=guest] .lv{min-width:0;white-space:nowrap}
+@media(max-width:1500px){[data-edition=guest] #tape{max-width:300px}[data-edition=guest] #levers{gap:7px;font-size:.9em}[data-edition=guest] .lv{padding:6px 9px}}
+@media(max-width:940px){[data-edition=guest] #levers{flex-wrap:wrap;justify-content:center;width:96vw}}

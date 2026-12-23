@@ -1,9 +1,10 @@
 import { World, moveRider } from '../shared/world.js';
+import { EDITION, GUEST, makeWorld } from './edition.js';
 import type { State, Held, Look, GiftSeed, Rider } from '../shared/types.js';
 export interface Session { me:number; code:string; online:boolean; status:string; held:Held; act(a:string,v?:any):void; frame(dt:number,paused:boolean):State|null; close():void }
 export class LocalSession implements Session {
   me=0; code=''; online=false; status='solo'; held:Held={}; w:World; private acc=0;
-  constructor(name:string,look:Look,gift:GiftSeed|null){ this.w=new World('solo',[name,'Cricket'],[look,{fit:look.fit===1?0:1,decor:look.decor===0?1:0}],gift); }
+  constructor(name:string,look:Look,gift:GiftSeed|null){ this.w=makeWorld('solo',[name,GUEST?'Cricket (NPC)':'Cricket'],[look,{fit:look.fit===1?0:1,decor:look.decor===0?1:0}],gift); }
   act(a:string,v?:any){ this.w.act(0,{a,v}); }
   frame(dt:number,paused:boolean){ if(paused) return this.w.s; this.w.held[0]=this.held; this.acc+=Math.min(dt,.1); while(this.acc>=1/60){ this.w.step(1/60); this.acc-=1/60; } return this.w.s; }
   close(){}
@@ -13,14 +14,14 @@ interface Snap { t:number; s:State }
 /** Folder the page was served from, so the game also works under a path such as example.com/octopus/. */
 export const BASE=typeof location==='undefined'?'':location.pathname.replace(/[^/]*$/,'');
 export class RemoteSession implements Session {
-  me=-1; code=''; online=true; status='connecting'; held:Held={}; why=''; rtt=0;
+  me=-1; code=''; online=true; status='connecting'; held:Held={}; why=''; go=''; rtt=0;
   private ws!:WebSocket; private raw:any={}; private snaps:Snap[]=[]; private seq=0; private sendT=0; private hist:{q:number;x:number;y:number}[]=[]; private mine:Rider|null=null; private closed=false; private tries=0; private lastKey=''; private err=[0,0]; private heard=0; private base=NaN; private jit=0; private delay=110; private play=0; private timer:any; invite='';
   constructor(private hello:any,private onChange:()=>void,private url=(location.protocol==='https:'?'wss://':'ws://')+location.host+BASE+'ws'){ this.open(); this.timer=setInterval(()=>{ const quiet=performance.now()-this.heard; if((this.status==='on'&&quiet>5000)||(this.status!=='refused'&&this.status!=='lost'&&this.ws.readyState<2&&quiet>9000)) this.fell(); },500); }
-  private open(){ this.heard=performance.now(); const ws=this.ws=new WebSocket(this.url); ws.onopen=()=>ws.send(JSON.stringify({t:'hello',...this.hello})); ws.onmessage=e=>{ if(ws!==this.ws) return; this.heard=performance.now(); this.recv(JSON.parse(e.data)); }; ws.onclose=()=>{ if(ws===this.ws) this.fell(); }; ws.onerror=()=>{}; }
+  private open(){ this.heard=performance.now(); const ws=this.ws=new WebSocket(this.url); ws.onopen=()=>ws.send(JSON.stringify({t:'hello',edition:EDITION,...this.hello})); ws.onmessage=e=>{ if(ws!==this.ws) return; this.heard=performance.now(); this.recv(JSON.parse(e.data)); }; ws.onclose=()=>{ if(ws===this.ws) this.fell(); }; ws.onerror=()=>{}; }
   /** The line closed, or went quiet without saying so. Drop that socket and try a new one. */
   private fell(){ if(this.closed||this.status==='refused'||this.status==='lost') return; const old=this.ws; old.onopen=old.onmessage=old.onclose=null; try{ old.close(); }catch{} this.heard=performance.now(); this.status='reconnecting'; this.tries++; if(this.tries>60) this.status='lost'; this.onChange(); if(this.status!=='lost') setTimeout(()=>{ if(!this.closed) this.open(); },Math.min(4000,300*this.tries)); }
   private recv(m:any){ if(m.t==='hi'){ this.me=m.me; this.code=m.code; this.invite=m.invite||''; this.base=NaN; this.play=0; this.hello={...this.hello,create:false,seedGift:false,code:m.code}; this.status='on'; this.tries=0; this.snaps=[]; this.mine=null; this.onChange(); }
-    else if(m.t==='no'){ this.status='refused'; this.why=m.why; this.onChange(); this.ws.close(); }
+    else if(m.t==='no'){ this.status='refused'; this.why=m.why; this.go=m.go||''; this.onChange(); this.ws.close(); }
     else if(m.t==='pong') this.rtt=performance.now()-m.a;
     else if(m.t==='s'){ for(const k in m.d) this.raw[k]=m.d[k]; const s={...this.raw} as State; this.clock(s.t*1000); this.snaps.push({t:s.t*1000,s}); if(this.snaps.length>24) this.snaps.shift(); const r=s.riders?.[this.me]; if(!r) return;
       if(!this.mine||this.mine.mode!==r.mode||this.mine.st!==r.st||(r.mode!=='walk'&&r.mode!=='ride')||r.work){ this.mine={...r}; this.hist=[]; this.err=[0,0]; return; } const h=this.hist.find(h=>h.q===m.k); if(h){ const ex=r.x-h.x,ey=r.y-h.y; if(Math.hypot(ex,ey)>70){ this.mine={...r}; this.hist=[]; } else { this.err=[ex,ey]; } this.hist=this.hist.filter(q=>q.q>=m.k); }

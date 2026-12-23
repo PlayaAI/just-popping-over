@@ -12,9 +12,16 @@ if (existsSync('src/client/main.ts')) {
   const html = readFileSync('src/client/index.html', 'utf8').replace('/*CSS*/', () => css).replace('/*JS*/', () => js);
   writeFileSync('dist/index.html', html);
   console.log('dist/index.html', (html.length / 1024).toFixed(0) + ' KB');
+  // The guest version is the same page with its edition written on it, so a fix to one reaches both.
+  const swap = (h, a, b) => { if (!h.includes(a)) throw new Error('index.html no longer contains ' + a); return h.replace(a, () => b); };
+  let guest = swap(html, '<html lang="en">', '<html lang="en" data-edition="guest">');
+  guest = swap(guest, '<title>Just popping over to 9:00</title>', '<title>Just popping over to 9:00: the guest version</title>');
+  guest = guest.replace(/<meta name="claude:search"[^>]*>/, () => '<meta name="claude:search" content="A second version of Just popping over to 9:00, built on the Burner AI Constitution working draft. The octopus has a mind, you answer for her by name, her eye shuts where people keep no records, and her show can only use what people agreed to.">');
+  writeFileSync('dist/guest.html', guest);
+  writeFileSync('dist/versions.html', readFileSync('src/client/versions.html', 'utf8').replace('FONT400', () => font(400)).replace('FONT600', () => font(600)).replace(/PIC:([\w-]+)/g, (_, n) => 'data:image/webp;base64,' + readFileSync(`src/client/pics/${n}.webp`).toString('base64')));
 }
 // ws is bundled so the built server runs with plain Node and no npm install.
 if (existsSync('src/server/index.ts')) await build({ ...node, packages: 'bundle', external: ['bufferutil', 'utf-8-validate'], banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" }, entryPoints: ['src/server/index.ts'], outfile: 'dist/server.js' });
-if (tests) for (const t of ['sim', 'net', 'story', 'browser']) if (existsSync(`tests/${t}.ts`)) await build({ ...node, entryPoints: [`tests/${t}.ts`], outfile: `dist/tests/${t}.js` });
+if (tests) for (const t of ['sim', 'guest', 'net', 'story', 'browser']) if (existsSync(`tests/${t}.ts`)) await build({ ...node, entryPoints: [`tests/${t}.ts`], outfile: `dist/tests/${t}.js` });
 
 if (tests) await build({ entryPoints: ['tests/tour.ts'], bundle: true, format: 'iife', outfile: 'dist/tests/tour.js', logLevel: 'warning' });
