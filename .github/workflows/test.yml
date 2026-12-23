@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      matrix: { test: [coop, solo, booth] }   # one each: these machines have no graphics card
+      matrix: { test: [coop, solo, booth, guest] }   # one each: these machines have no graphics card
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

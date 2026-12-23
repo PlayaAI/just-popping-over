@@ -18,6 +18,8 @@ How Playa AI and a builder share a project. Use the same setup for the next one.
 
 **Why the copy isn't a GitHub fork.** GitHub deletes private forks when the original is deleted, or when their owner loses access to it ([GitHub's rules](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/what-happens-to-forks-when-a-repository-is-deleted-or-changes-visibility)). A builder who moved on would lose their own work. An independent copy survives. The cost is that pull requests can't come from it, which is why work happens on branches in Playa AI's repository.
 
+**A second version of the same project.** Keep it in the same repository, as an edition, when it shares the engine. This game has two: the guest version is one file of rules (`src/shared/guest.ts`) on top of the first. A fix to the engine reaches both, both are tested on every pull request, and one deploy ships both. Start a separate repository only when the two stop sharing code.
+
 **Setting up a new project**
 
 1. Create a private repository on PlayaAI and invite the builder with write access.

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Just popping over to 9:00: two versions</title>
+<meta name="description" content="Two versions of the same night. In one, the octopus is a machine you tow. In the other she has a mind, and you answer for her.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Pix;font-weight:400;src:url(data:font/woff2;base64,FONT400) format('woff2')}
+@font-face{font-family:Pix;font-weight:600;src:url(data:font/woff2;base64,FONT600) format('woff2')}
+:root{--night:#150d22;--paper:#f3e3c0;--soft:#cdbba6;--saff:#f0a02c;--mint:#86d8b6;--line:#ffffff24;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--night)}
+body{margin:0 auto;max-width:1080px;padding:clamp(28px,6vw,72px) clamp(18px,4vw,40px) 64px;color:var(--paper);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,.btn{font-family:Pix,ui-monospace,monospace;font-weight:600;font-variant-ligatures:none}
+h1{font-size:clamp(36px,6.4vw,68px);line-height:1;margin:0 0 18px;max-width:12em;text-wrap:balance}h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 10px}
+p{margin:0 0 14px;max-width:62ch}a{color:var(--saff)}a:focus-visible{outline:3px solid var(--saff);outline-offset:3px}.lead{font-size:1.18em;max-width:52ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,36px)}main>section{margin-top:clamp(44px,7vw,76px)}
+figure{margin:0}img{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;border-radius:4px}figcaption{color:var(--soft);font-size:.94em;margin-top:9px}
+.btn{display:inline-block;margin-top:6px;background:var(--saff);color:#26142a;text-decoration:none;padding:11px 18px;border-radius:4px;font-size:1.1em;box-shadow:0 4px 0 #0007}.btn:hover{background:#ffc05a}.btn.g{background:var(--mint)}.btn.g:hover{background:#a5ecce}
+table{width:100%;border-collapse:collapse;margin-top:18px}th,td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;border-top:1px solid var(--line)}thead th{border:0;color:var(--soft);font-weight:600;padding-bottom:8px}tbody th{width:22%;font-weight:600}td{width:39%}
+footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:var(--soft);font-size:.94em}footer p{max-width:70ch}
+@media(max-width:720px){.two{grid-template-columns:1fr}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}table,tbody,tr,th,td{display:block;width:auto!important}tr{border-top:1px solid var(--line);padding:14px 0}tbody th,td{border:0;padding:0 0 8px}td::before{content:attr(data-v) ": ";color:var(--soft)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Same night, same octopus, different rules</h1>
+<p class="lead">You pop over to 9:00 to return a headlamp and end up towing a copper octopus to a surprise party. There are two versions. In the first, Octavia is a wonderful contraption. In the second she has a mind, so somebody has to answer for her.</p>
+
+<section class="two" aria-label="The two versions">
+  <div><h2>The first version</h2><p>A comedy about towing something with eight arms. She’s always watching, she grabs what she likes, and whatever happens on the road turns up in her show.</p><a class="btn" href="./">Play the first version</a></div>
+  <div><h2>The guest version</h2><p>She’s your guest. You sign for her, you decide when she can see, and she can only show what people agree to. Rules taken from the Burner AI Constitution, a working draft.</p><a class="btn g" href="guest/">Play the guest version</a></div>
+</section>
+
+<section>
+  <h2>On the road</h2>
+  <div class="two">
+    <figure><img src="PIC:first-street" width="800" height="450" alt="The octopus on her wagon, one big glowing eye open, towed down a street by two bikes."><figcaption><b>First:</b> her eye is always open. It’s a headlight with opinions.</figcaption></figure>
+    <figure><img src="PIC:guest-street" width="800" height="450" alt="The same street with white lanterns marking a camp. The octopus passes with a copper lid closed over her eye."><figcaption><b>Guest:</b> past the lanterns, nobody keeps records. Her eye is shut, so nothing here can end up in the show.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>At the party</h2>
+  <div class="two">
+    <figure><img src="PIC:first-show" width="800" height="450" alt="A shadow show on a lit cloth: the octopus lifts a person in a chair between two bikes."><figcaption><b>First:</b> she re-enacts your best disasters, with or without the consent of the person in the chair.</figcaption></figure>
+    <figure><img src="PIC:guest-show" width="800" height="450" alt="A shadow show on a lit cloth: a crocodile and a rabbit made by hands, on either side of a small octopus."><figcaption><b>Guest:</b> the last act belongs to people. You make the rabbit and the crocodile yourself.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>What changes when you play</h2>
+  <table>
+    <thead><tr><th scope="col">Moment</th><th scope="col">First version</th><th scope="col">Guest version</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Before you leave</th><td data-v="First">Hitch up and pull.</td><td data-v="Guest">Put your name on her tag, then test her off switch. She doesn’t move until both are done.</td></tr>
+      <tr><th scope="row">What she sees</th><td data-v="First">Everything, all night.</td><td data-v="Guest">Nothing until you open her eye. While it’s open, a red light tells everyone.</td></tr>
+      <tr><th scope="row">When she has an idea</th><td data-v="First">She acts on it.</td><td data-v="Guest">She raises an arm and waits. Ask, and she’ll lay out the choices. She gives her own opinion only if you ask for that too.</td></tr>
+      <tr><th scope="row">When someone shouts stop</th><td data-v="First">Stopping is your job. Find the brake.</td><td data-v="Guest">She stops, whoever they are.</td></tr>
+      <tr><th scope="row">The show</th><td data-v="First">Built from whatever happened.</td><td data-v="Guest">Built from what people said yes to. Some say no and don’t explain. One changes their mind.</td></tr>
+      <tr><th scope="row">Dawn</th><td data-v="First">Pack her up and sweep the ground.</td><td data-v="Guest">First decide what she keeps, then switch her off. The packing is still yours.</td></tr>
+      <tr><th scope="row">The postcard</th><td data-v="First">A map and the best of what happened.</td><td data-v="Guest">A map with gaps in it. You can burn it.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>So is it a different game?</h2>
+  <p>Yes, though the street, the steering and the sweep at dawn are the same. The first asks how much chaos you can get to the party. The second asks what you’re willing to miss. Keep her eye shut all night and you’ll have the emptiest show and the easiest conscience.</p>
+</section>
+</main>
+<footer>
+  <p>The Burner AI Constitution and its companion, The Machine’s Code, are working drafts. Nobody has adopted them, and this game is one reading of them, not an official one.</p>
+  <p>No AI runs in either game. Octavia’s lines were written in advance. An AI, Claude, wrote and built most of both versions, for a person who asked for them.</p>
+  <p>Both versions work alone or with a friend. One codebase runs them both, open source under the MIT license: <a href="https://github.com/PlayaAI/just-popping-over">github.com/PlayaAI/just-popping-over</a>. <a href="https://deep.playa-ai.org/games">More from Playa AI</a>.</p>
+</footer>
+</body>
+</html>

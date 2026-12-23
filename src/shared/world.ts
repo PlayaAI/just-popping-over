@@ -31,10 +31,10 @@ export function moveRider(r:Rider, h:Held, dt:number, slow=1){
 
 export class World {
   s:State; held:Held[]=[{},{}];
-  private q:{t:number;f:()=>void}[]=[]; private tid=1; private gift:GiftSeed|null;
-  private entry:[number,number,number][]=[[0,P.start,40],[0,P.start,60]];
-  private lastV=0; private calm=0; private stuck=0; private bonk=0; private bots=[0,0]; private away=[0,0]; private pinned=0; private lockAway=0;
-  private touched=new Set<string>(); private swapAsk={who:-1,t:-99}; private secondT=0; private swing=0; private tended=0;
+  protected q:{t:number;f:()=>void}[]=[]; protected tid=1; protected gift:GiftSeed|null;
+  protected entry:[number,number,number][]=[[0,P.start,40],[0,P.start,60]];
+  protected lastV=0; protected calm=0; protected stuck=0; protected bonk=0; protected bots=[0,0]; protected away=[0,0]; protected pinned=0; protected lockAway=0;
+  protected touched=new Set<string>(); protected swapAsk={who:-1,t:-99}; protected secondT=0; protected swing=0; protected tended=0;
 
   constructor(mode:'solo'|'coop', names:[string,string], looks:[Look,Look], gift:GiftSeed|null=null){
     this.gift=gift;
@@ -302,7 +302,7 @@ export class World {
   pick(i:number,id:string){ const s=this.s,m=s.items.find(m=>m.id===id); if(!m||m.got>=0||!m.live) return; m.got=i; m.early=s.phase!=='sweep'; s.f.pop=(s.f.pop||0)+1;
     this.toast(m.kind==='moop'?'Bagged: '+m.name+'.':m.kind==='hardware'?'Recovered: '+m.name+'.':'Set aside to return: '+m.name+'.',i);
     if(m.echo&&!m.early) s.echo={k:m.echo,x:m.x,y:m.y,t0:s.t}; }
-  private forfeit(){ return Math.min(1,this.s.pt); }
+  protected forfeit(){ return Math.min(1,this.s.pt); }
 
   // ---------- the tick
   step(dt:number){
@@ -320,7 +320,7 @@ export class World {
     else if(s.phase==='haul') td=w.st===0?.44:w.st===3?.7:.6; else if(s.phase==='setup'||s.phase==='show') td=.74; else if(s.phase==='party') td=.78; else if(s.phase==='strike') td=.86; else if(s.phase==='sweep'||s.phase==='boss') td=.93; else td=1;
     s.tod=Math.max(s.tod,Math.min(td,s.tod+dt*(s.phase==='postcard'?.05:.011)));
   }
-  private rider(r:Rider,dt:number){
+  protected rider(r:Rider,dt:number){
     const s=this.s,h=this.held[r.i],f=s.f; r.fold=!!h.fold; r.brake=!!h.brake;
     if(r.dlg&&!r.bot&&(h.l||h.r||h.u||h.d)&&r.mode==='walk'){ (r as any)._w=((r as any)._w||0)+dt; if((r as any)._w>.7){ r.dlg=null; (r as any)._w=0; } } else (r as any)._w=0;
     if(r.work){ if((h.l||h.r||h.u||h.d)&&r.work.t>.25) r.work=null; else { r.work.t+=dt; if(r.work.t>=r.work.need){ const d=r.work.id; r.work=null; this.done(r.i,d); } } return; }
@@ -340,8 +340,8 @@ export class World {
     if(s.phase==='sweep'||s.phase==='boss'){ const L=r.lamp||r; for(const m of s.items) if(m.live&&m.got<0&&m.st===3&&!m.seen&&this.lit(L,m.x,m.y,132)) m.seen=true;
       if(r.st===3) for(let k=0;k<s.cover.length;k++) if(!s.cover[k]){ const cx=P.foot0+25+(k%17)*50,cy=12+Math.floor(k/17)*25; if(this.lit(L,cx,cy,72)) s.cover[k]=r.i+1; } }
   }
-  private cross(r:Rider,st:number,dir:number){ r.st=st; r.x=dir>0?2:LEN[st]-2; this.entry[r.i]=[st,r.x,r.y]; }
-  private done(i:number,id:string){ const s=this.s,f=s.f,w=s.wagon;
+  protected cross(r:Rider,st:number,dir:number){ r.st=st; r.x=dir>0?2:LEN[st]-2; this.entry[r.i]=[st,r.x,r.y]; }
+  protected done(i:number,id:string){ const s=this.s,f=s.f,w=s.wagon;
     if(id==='jam'){ w.jam=false; f.jamDone=1; this.ev('jam',i); this.say('dave','There she goes. Listen to that. Like a clock falling down stairs, but on time.',4.5); if(f.giftJam) this.useGift(); }
     if(id==='free'&&w.snag){ this.freed(i,'by hand'); }
     if(id==='cloth'){ f.cloth=s.t; this.say('octavia','(eight small, pleased clanks)',2.5); }
@@ -350,7 +350,7 @@ export class World {
     if(id==='bags'){ f.bags=1; this.toast('Bags loaded. Hardware recovered. Lost property tagged for its people.'); } }
 
   // ---------- two people, one wagon
-  private tow(dt:number){
+  protected tow(dt:number){
     const s=this.s,w=s.wagon,R=s.riders,f=s.f; const T=[this.bySide(0),this.bySide(1)];
     w.look=ease(w.look,0,1,dt);
     for(const b of [0,1]){ const r=T[b]; let c=w.curl[b];
@@ -400,10 +400,10 @@ export class World {
     if(mode&&!w.brake&&pull>.4&&Math.abs(w.v)<3) this.stuck+=dt; else if(w.v>20) this.stuck=0;
     if(this.stuck>14){ this.stuck=0; this.offerReset(false); }
   }
-  private moveRig(st:number,x:number){ const s=this.s,w=s.wagon,f=s.f; w.st=st; w.x=x; w.snag=null; if(st===1||st===2){ if(w.v>=0){ f.route=st===1?'short':'scenic'; this.visit(f.route); if(!this.touched.has(f.route)){ this.touched.add(f.route); this.toast(st===1?'The Short Way. Low clearance, many chairs.':'The Scenic Way. Watch the pennants for wind.'); } } else f.turned=1; w.y=50; }
+  protected moveRig(st:number,x:number){ const s=this.s,w=s.wagon,f=s.f; w.st=st; w.x=x; w.snag=null; if(st===1||st===2){ if(w.v>=0){ f.route=st===1?'short':'scenic'; this.visit(f.route); if(!this.touched.has(f.route)){ this.touched.add(f.route); this.toast(st===1?'The Short Way. Low clearance, many chairs.':'The Scenic Way. Watch the pennants for wind.'); } } else f.turned=1; w.y=50; }
     if(st===3&&!f.arr){ f.arr=1; w.jam=true; const gj=this.gift?.item==='headlight'; f.gift1=this.gift?.item; if(gj) f.giftJam=1; this.put('dave',3,190,20,'lamp'); this.lines([['dave','I took the direct way. Hear that clunk? Something’s jammed. We can limp, or somebody can hold a wrench.'],['dave','Other one could scout ahead. I think there’s a shrimp.']],1.5); }
     if(st===1&&this.gift?.item==='bungee'&&!f.giftUsed) f.bungee=1; }
-  private obstacles(T:(Rider|null)[],_oy:number){
+  protected obstacles(T:(Rider|null)[],_oy:number){
     const s=this.s,w=s.wagon,f=s.f; const lo=w.x-74,hi=w.x+54;
     const reach=(b:number)=>b===0?w.y+16+REACH*(1-w.curl[0]):w.y-16-REACH*(1-w.curl[1]);
     const over=(b:number)=>b===0?reach(0)>84:reach(1)<14; const who=(b:number)=>T[b]?T[b]!.i:-1;
@@ -421,11 +421,11 @@ export class World {
     // the last chance for a chair, and nobody saw it happen
     if(w.st===3&&w.x>1090&&w.x<1240&&w.chair<0&&!f.sChair){ if(!f.nMoved){ f.nMoved=1; } const b=w.curl[0]<w.curl[1]?0:1; if(w.curl[b]<.75) chair(b); }
   }
-  private freed(i:number,how:string){ const w=this.s.wagon; if(!w.snag) return; w.snag=null; this.s.f.freedBy=how; this.ev('freed',i); w.x-=6; this.s.f.archPast=how!=='curl'?1:0; if(how!=='curl') this.s.f.archUp=1; this.say('octavia',how==='curl'?'(lets go, reluctantly)':'(accepts help with dignity)',2.2); }
-  private offerReset(asked:boolean){ const s=this.s,w=s.wagon; if(s.phase!=='haul') { return; } if(asked||w.snag||w.st===1||w.st===2) for(const r of s.riders) if(r.mode==='tow'&&!r.bot&&!r.dlg) r.dlg={id:'reset',who:'A local',text:'Want a hand? We do this a lot. Mostly to couches.',opts:['Yes please, straighten us out','We’ve got this']}; }
-  private doReset(){ const s=this.s,w=s.wagon; w.snag=null; w.h=0; w.v=0; const [c]=lane(w.st,w.x+20); w.y=c; if(w.st===1&&w.x>P.arch-200&&w.x<P.arch+80){ s.f.archUp=1; this.put('helper',1,P.arch-30,10,'raise'); } for(const r of s.riders){ r.lead=0; if(r.dlg?.id==='reset') r.dlg=null; } this.toast('Several strangers lift, shuffle, and vanish. You’re straight again.'); }
+  protected freed(i:number,how:string){ const w=this.s.wagon; if(!w.snag) return; w.snag=null; this.s.f.freedBy=how; this.ev('freed',i); w.x-=6; this.s.f.archPast=how!=='curl'?1:0; if(how!=='curl') this.s.f.archUp=1; this.say('octavia',how==='curl'?'(lets go, reluctantly)':'(accepts help with dignity)',2.2); }
+  protected offerReset(asked:boolean){ const s=this.s,w=s.wagon; if(s.phase!=='haul') { return; } if(asked||w.snag||w.st===1||w.st===2) for(const r of s.riders) if(r.mode==='tow'&&!r.bot&&!r.dlg) r.dlg={id:'reset',who:'A local',text:'Want a hand? We do this a lot. Mostly to couches.',opts:['Yes please, straighten us out','We’ve got this']}; }
+  protected doReset(){ const s=this.s,w=s.wagon; w.snag=null; w.h=0; w.v=0; const [c]=lane(w.st,w.x+20); w.y=c; if(w.st===1&&w.x>P.arch-200&&w.x<P.arch+80){ s.f.archUp=1; this.put('helper',1,P.arch-30,10,'raise'); } for(const r of s.riders){ r.lead=0; if(r.dlg?.id==='reset') r.dlg=null; } this.toast('Several strangers lift, shuffle, and vanish. You’re straight again.'); }
 
-  private bikes(dt:number){
+  protected bikes(dt:number){
     const s=this.s,f=s.f; const ph=s.phase; if(f.recall){ const b=s.bikes[f.recall.bike]; if(b.rider>=0) f.recall=null; else { const d=f.recall.x-b.x; b.vx=clamp(d*2,-90,90); b.face=Math.sign(d)||1; b.x+=b.vx*dt; if(Math.abs(d)<3){ b.vx=0; f.recall=null; } } }
     if(ph!=='errand') { if(f.wander&&f.wander.stage<3&&s.bikes[f.wander.bike].rider>=0) f.wander.stage=3; }
     // your bike has other plans
@@ -436,13 +436,13 @@ export class World {
     // locked? then the rehearsal comes to you
     const p=s.riders.filter(r=>r.present); if(!f.wander&&!f.parade&&ph==='errand'&&p.length===2){ const all=[0,1].every(i=>s.bikes[i].locked); const d=p.every(r=>Math.hypot(s.bikes[r.i].x-r.x)>70&&Math.abs(s.bikes[r.i].x-r.x)<700&&s.bikes[r.i].st===r.st); this.lockAway=all&&d?this.lockAway+dt:0; if(this.lockAway>6){ f.parade={st:s.bikes[0].st,x:s.bikes[0].x,t0:s.t}; this.ev('rehearsal',0); this.toast('Several bicycles you don’t recognize have come to rehearse around yours.'); } }
   }
-  private npcs(dt:number){ for(const id in this.s.npcs){ const n=this.s.npcs[id],dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy); if(d>1.5){ const k=Math.min(d,n.sp*dt)/d; n.x+=dx*k; n.y+=dy*k; if(Math.abs(dx)>2) n.face=Math.sign(dx); } } }
-  private weather(dt:number){ const s=this.s,w=s.wagon,x=s.wx,f=s.f; if(s.phase!=='haul'||w.st!==2){ x.gust=ease(x.gust,0,2,dt); x.white=ease(x.white,0,.8,dt); x.warn=0; return; }
+  protected npcs(dt:number){ for(const id in this.s.npcs){ const n=this.s.npcs[id],dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy); if(d>1.5){ const k=Math.min(d,n.sp*dt)/d; n.x+=dx*k; n.y+=dy*k; if(Math.abs(dx)>2) n.face=Math.sign(dx); } } }
+  protected weather(dt:number){ const s=this.s,w=s.wagon,x=s.wx,f=s.f; if(s.phase!=='haul'||w.st!==2){ x.gust=ease(x.gust,0,2,dt); x.white=ease(x.white,0,.8,dt); x.warn=0; return; }
     if(w.x>300&&w.x<3850){ const c=(s.t%9.5); const dir=w.x<2350?1:-1; x.warn=c<2.4?dir*Math.min(1,c/.6):0; const on=c>=2.4&&c<6.6; x.gust=ease(x.gust,on?dir:0,3,dt); } else { x.gust=ease(x.gust,0,2,dt); x.warn=0; }
     if(w.x>2260&&!f.whiteDone){ if(!f.whiteAt){ f.whiteAt=s.t; this.toast('Whiteout. There’s a lit shelter just ahead: roll in and set the parking brake.'); } const inS=Math.abs(w.x-P.shelter)<150&&w.brake; if(inS){ f.wait=(f.wait||0)+dt; if(!f.miso&&f.wait>1.5){ f.miso=1; this.ev('miso',0); this.lines([['miso','Sit. Miso? It’s in a measuring cup.'],['miso','The cup says “emotional support.” It’s a third of a cup.']]); } } if(f.wait>11||w.x>3250){ f.whiteDone=1; this.toast('The dust lets go. The stars are exactly where you left them.'); this.ev('white'); } }
     x.white=ease(x.white,f.whiteAt&&!f.whiteDone?(f.wait>2?.7:1):0,.7,dt); }
 
-  private story(dt:number){
+  protected story(dt:number){
     const s=this.s,f=s.f,w=s.wagon,ph=s.phase;
     for(const r of s.riders){ if(!r.present||r.bot) continue; const near=(st:number,x:number,d=130)=>r.st===st&&Math.abs(r.x-x)<d; const once=(k:string,fn:()=>void)=>{ if(!this.touched.has(k)){ this.touched.add(k); fn(); } };
       if(ph==='errand'){
@@ -463,7 +463,7 @@ export class World {
     if(ph==='show'&&s.show&&s.t-s.show.t0>30){ this.go('party'); f.partyT=s.t; this.at(1.5,()=>this.say('tuck','Tools down. Tools DOWN.',3)); this.at(6,()=>{ this.put('ines',3,w.x+170,84,'dance',-1); this.say('ines','I was going to miss this one too.',5); }); }
     if(ph==='party'&&s.pt>28&&!f.dawnSaid){ f.dawnSaid=1; this.put('dave',3,w.x-120,70,'lamp'); this.toast('Stay as long as you like. Talk to Dave when you’re ready for dawn.'); }
     if(ph==='party'&&s.pt>200) this.strike();
-    if(ph==='strike'&&!f.packed&&f.sFold&&f.sCloth&&f.sUnder&&(!f.prop||f.sProp)&&(w.chair<0||f.sChair)){ f.packed=s.t; this.say('dave','She travels pretty small. In four trips.',3.4); for(let k=1;k<=4;k++) this.at(k*1.7,()=>{ w.parts=4-k; }); this.at(9.5,()=>this.sweep()); }
+    if(ph==='strike'&&!f.packed&&this.packReady()&&f.sFold&&f.sCloth&&f.sUnder&&(!f.prop||f.sProp)&&(w.chair<0||f.sChair)){ f.packed=s.t; this.say('dave','She travels pretty small. In four trips.',3.4); for(let k=1;k<=4;k++) this.at(k*1.7,()=>{ w.parts=4-k; }); this.at(9.5,()=>this.sweep()); }
     if(ph==='sweep'){ const left=s.items.filter(m=>m.live&&m.got<0); if(!left.length&&!f.bossing){ f.bossing=1; const e=s.items.filter(m=>m.echo&&m.early)[0]; const wait=e?7:s.echo?6:2; if(e) this.at(.6,()=>{ s.echo={k:e.echo!,x:s.riders[0].x+60,y:40,t0:s.t}; this.toast('You bagged '+e.name+' hours ago. You still remember where.'); });
         this.at(wait,()=>{ this.go('boss'); this.lines([['dave','That’s everything. Except.'],['dave','One silver sequin. It only shows if the light’s on one side and you’re on the other.']]); }); }
       if(s.pt>150) for(const m of left) m.seen=true; f.help=s.pt>95?Math.min(1,(s.pt-95)/50):0; }
@@ -471,22 +471,24 @@ export class World {
     if(ph==='leave'&&f.home&&s.t-f.home0>4) for(const id of ['dave','kit']) s.npcs[id].vis=false;
     if(ph==='leave'&&f.home&&s.t-f.home0>12) this.go('postcard');
   }
-  private begin(){ const s=this.s,f=s.f; if(s.phase!=='setup'||!f.cloth||!f.focus) return; this.go('show'); s.wagon.aim=clamp((f.cx-s.wagon.x-60)/620,0,1); for(const r of s.riders){ if(r.mode==='eye') r.mode='walk'; if(r.carry) this.drop(r); }
+  /** An edition can ask for more before Octavia is packed away. */
+  protected packReady(){ return true; }
+  protected begin(){ const s=this.s,f=s.f; if(s.phase!=='setup'||!f.cloth||!f.focus) return; this.go('show'); s.wagon.aim=clamp((f.cx-s.wagon.x-60)/620,0,1); for(const r of s.riders){ if(r.mode==='eye') r.mode='walk'; if(r.carry) this.drop(r); }
     this.put('bo',3,f.cx-60,70,'watch',-1); this.put('tuck',3,f.cx+30,76,'watch',-1); if(!f.prop||f.prop!=='glove') this.put('prof',3,w0(s)-40,86,'watch'); this.put('sol',3,w0(s)-90,80,'watch'); if(f.wren) this.put('wren',3,f.cx+90,82,'watch',-1); if(f.shrimp) this.put('robe',3,1480,84,'watch');
     s.npcs.ines.pose='watch'; s.show={t0:s.t,acts:this.acts()}; this.at(2,()=>this.say('bo','Is that… hang on. Is that for us?',3)); this.at(26,()=>{ this.say('ines',f.second?'(first to applaud)':f.corner?'(applauds from backstage)':'(applauds from behind a wall)',3); }); }
   /** Two or three things that really happened, or a procession if nothing went wrong. */
   acts():Ev[] { const pri=['chair','sash','pinwheel','snag','bow','rehearsal','cone','shrimpshadow','parade','pillow','miso','wind','bunting','archwren','mothlamp','trade','prop']; const o:Ev[]=[]; for(const k of pri){ const e=this.s.ev.find(e=>e.k===k); if(e) o.push(e); if(o.length===3) break; } const clean=!['chair','sash','pinwheel','snag','bow','pillow'].some(k=>this.has(k)); if(clean) o.unshift({k:'procession',who:-1,side:-1,st:0,x:0,t:0}); return o.slice(0,3).sort((a,b)=>a.t-b.t); }
-  private strike(){ const s=this.s,f=s.f; if(s.phase!=='party') return; this.go('strike'); for(const r of s.riders){ if(r.mode==='sit'||r.mode==='eye') r.mode='walk'; if(r.mode==='ride') this.off(r); r.dlg=null; if(r.st!==3){ r.st=3; r.x=1500; r.y=60+r.i*20; } } this.put('dave',3,s.wagon.x-130,66,'lamp'); for(const id of ['bo','tuck','ines']) s.npcs[id].pose='work'; this.put('ines',3,P.bench,14,'work',-1); if(f.prop) for(const id of [PROPS[f.prop].owner]) this.put(id,3,2070,70,'idle',-1); if(f.prop==='banner') this.put('teo',3,2094,72,'idle',-1); this.say('dave','Right. Now we make it disappear.',3.4); }
-  private sweep(){ const s=this.s,f=s.f; this.go('sweep'); for(const m of MOOP){ const it=s.items.find(q=>q.id===m[0])!; if(it.got<0){ it.st=3; it.x=m[6]; it.y=m[7]; it.live=true; } it.seen=false; }
+  protected strike(){ const s=this.s,f=s.f; if(s.phase!=='party') return; this.go('strike'); for(const r of s.riders){ if(r.mode==='sit'||r.mode==='eye') r.mode='walk'; if(r.mode==='ride') this.off(r); r.dlg=null; if(r.st!==3){ r.st=3; r.x=1500; r.y=60+r.i*20; } } this.put('dave',3,s.wagon.x-130,66,'lamp'); for(const id of ['bo','tuck','ines']) s.npcs[id].pose='work'; this.put('ines',3,P.bench,14,'work',-1); if(f.prop) for(const id of [PROPS[f.prop].owner]) this.put(id,3,2070,70,'idle',-1); if(f.prop==='banner') this.put('teo',3,2094,72,'idle',-1); this.say('dave','Right. Now we make it disappear.',3.4); }
+  protected sweep(){ const s=this.s,f=s.f; this.go('sweep'); for(const m of MOOP){ const it=s.items.find(q=>q.id===m[0])!; if(it.got<0){ it.st=3; it.x=m[6]; it.y=m[7]; it.live=true; } it.seen=false; }
     for(const id in s.npcs) if(!['dave','kit'].includes(id)) s.npcs[id].vis=false; this.put('dave',3,1580,58,'crouch'); s.bikes.forEach((b,i)=>{ b.st=3; b.x=P.truck-20+i*26; b.y=12; b.rider=-1; b.hitched=false; }); s.riders.forEach((r,i)=>{ r.x=1530; r.y=40+i*28; r.st=3; r.mode='walk'; r.lamp=null; r.face=1; r.lx=1; r.ly=0; }); s.cine={st:3,x:1660,until:s.t+7};
     this.lines([['dave','See that? Tiny thing, enormous shadow. Told you I’d need it.'],['dave','MOOP: Matter Out Of Place. If it wasn’t here before us, it leaves with us.']],.8); f.sweepT=s.t; }
-  private finish(){ const s=this.s,f=s.f; f.home0=s.t; f.gone=s.t; const has=(k:string)=>this.has(k),ev=(k:string)=>s.ev.find(e=>e.k===k); const nm=(i:number)=>s.riders[i]?.name||'somebody';
+  protected finish(){ const s=this.s,f=s.f; f.home0=s.t; f.gone=s.t; const has=(k:string)=>this.has(k),ev=(k:string)=>s.ev.find(e=>e.k===k); const nm=(i:number)=>s.riders[i]?.name||'somebody';
     const L:string[]=[]; if(has('chair')) L.push(has('chairback')?'Two bicycles. Eight arms. One chair returned to its rightful owner.':'Two bicycles. Eight arms. One extra passenger.'); if(has('sash')) L.push('She wore the bunting better than the arch did.'); if(has('shrimpshadow')) L.push('We told a shrimp its mother was proud.'); if(has('snag')) L.push('Held hands with an arch. It was mutual.'); if(has('rehearsal')) L.push('The bikes knew the choreography before we did.'); if(has('pinwheel')) L.push('She found a pinwheel. It was not lost.'); if(has('miso')) L.push('Weathered a whiteout on one third of a cup of soup.'); if(has('cone')) L.push('Negotiated with a cone. The cone won, politely.'); L.push('Nothing went wrong and nobody will believe us.');
     const facts:string[]=[]; const ch=ev('chair'); if(ch) facts.push('Who picked up the chair: '+nm(0)+' says '+nm(1)+'. '+nm(1)+' says '+nm(0)+'.'); if(f.exit) facts.push('Lecture concluded after 46 minutes.'); if(f.gift===1) facts.push('A moth on 9:00 Street has a heart now.'); if(f.second) facts.push('Ines saw the show off a '+PROPS[f.second].name+'.'); else if(f.corner) facts.push('Ines saw the show from backstage.'); facts.push(s.items.filter(m=>m.got>=0).length+' finds and one sequin. Ground: empty.');
     s.card={line:L[0],route:f.route||'short',facts}; for(const b of s.bikes) b.locked=false; }
 
   // ---------- Cricket, who is clearly labelled and good company
-  private bot(r:Rider,dt:number){
+  protected bot(r:Rider,dt:number){
     const s=this.s,i=r.i,p=this.other(i),h:Held={},w=s.wagon,ph=s.phase; this.held[i]=h; r.dlg=null; if(p.present===false) return;
     const ph2=this.held[p.i]; const mv=(tx:number,ty:number,tol=8)=>{ const dx=tx-r.x,dy=ty-r.y; if(Math.abs(dx)>tol){ dx>0?h.r=true:h.l=true; } if(Math.abs(dy)>5){ dy>0?h.d=true:h.u=true; } return Math.abs(dx)<=tol&&Math.abs(dy)<=6; };
     if(r.mode==='tow'){ h.fold=!!ph2.pfold;

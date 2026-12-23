@@ -4,9 +4,22 @@
 
 Two bikes, eight arms, one headlamp. A side-on pixel-art adventure for one rider and an NPC, or two riders on two devices.
 
+## Two versions
+
+| | First version | Guest version |
+|---|---|---|
+| Address on the server | `/` | `/guest/` |
+| Octavia | A wonderful contraption | Has a mind. Somebody signs for her |
+| Her eye | Always open | Shut until you open it, and shut where people keep no records |
+| Her show | Whatever happened on the way | Only what people agreed to |
+
+The guest version takes its rules from working drafts of the Burner AI Constitution and The Machine's Code. Nobody has adopted those drafts, and this is one reading of them. Lines are paraphrased, never quoted. The server explains both versions at `/versions`.
+
+No AI runs in either version.
+
 ## Play it
 
-**Solo, no install:** open `dist/index.html` in a desktop browser. It is one file, needs no network and never calls out. Your tow partner is Cricket, an NPC, and labelled as one.
+**Solo, no install:** open `dist/index.html` (or `dist/guest.html`) in a desktop browser. It is one file, needs no network and never calls out. Your tow partner is Cricket, an NPC, and labelled as one.
 
 **With the server (needed for two riders):** install Node 20 or newer, then in this folder:
 
@@ -43,6 +56,7 @@ All remappable in Settings.
 | L | Lock or unlock your bike |
 | B | Bell, or ping a find |
 | 1 to 9 | Pick a dialogue line, or gesture |
+| V, H, X | Guest version: her eye, hear her out, her off switch |
 | R | Help, and the friendly local reset |
 | Tab / Esc | Paper map / menu |
 
@@ -126,6 +140,8 @@ The Pixelify Sans font (SIL Open Font License), PixiJS and its helper libraries,
 ## Where things are
 
 - `src/shared/world.ts` is the whole game: rules, story, cleanup. It runs in the browser for solo and on the server for two.
+- `src/shared/guest.ts` is everything the guest version changes about those rules. `src/client/edition.ts` is what it changes on screen.
+- `src/client/versions.html` is the page that explains both.
 - `src/shared/data.ts` holds the street, props and the 12 pieces of MOOP.
 - `src/client/scene.ts` and `src/client/art/` draw everything. All art is painted by code and all sound is synthesised.
 - `src/server/` is rooms, sockets and the inbox.

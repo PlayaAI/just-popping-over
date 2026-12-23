@@ -135,5 +135,6 @@ export function poseFrame(s:Spec,pose:string,k:number){ const p=new Px(PW,PH).at
   if(pose==='cone'){ for(let y=0;y<44;y++){ const w=3+y*.33; for(let x=-w;x<=w;x++) p.set(x,-46+y,ramp((y>12&&y<20)||(y>28&&y<36)?[0xa89888,0xe8dcc8,0xfff4e0]:[0x9a3414,0xe0601e,0xf88a3a],.45+x/w*.4,Math.round(x),y)); } p.rect(-19,-4,38,4,0xc04a18); p.ell(1,-29,4,3.6,s.skin); p.set(3,-30,0x1a1018); p.set(0,-30,0x1a1018); p.rect(-6,-1,5,2,s.boots); p.rect(3,-1,5,2,s.boots); return p.outline(0x1c1220).rim(0xffc98a,1,.42); }
   person(p,s,o); if(extra) (extra as any)(); if(s===CAST.dave&&(pose==='lamp'||pose==='crouch')) { }
   return p.outline(0x1c1220).rim(0xffc98a,1,.42); }
+CAST.mags={skin:0xc08058,hair:0xb0483a,style:'curl',top:0x4a8a8a,kind:'vest',under:0xd8b050,legs:0x5a3a4a,boots:0x3a2a2a,hat:'bandana',hatc:0xc8503a};
 CAST.cone={skin:0xd8a078,hair:0x2a1a1a,style:'bald',top:0xe0601e,kind:'cone',legs:0x3a3040,boots:0x3a2a2a};
 export { mix };

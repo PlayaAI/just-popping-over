@@ -1,8 +1,11 @@
 // One private ride. Transport-neutral: the Node server wraps it in WebSockets, tests call it directly.
 import { World } from './world.js';
+import { GuestWorld } from './guest.js';
 import type { GiftSeed, Held, Look, State } from './types.js';
+/** Which version of the night this is. Two riders have to be in the same one. */
+export type Edition='first'|'guest';
 export const HELD=['l','r','u','d','brake','fold','pfold'] as const;
-const ACTS=new Set(['choice','close','use','bell','lock','gest','pin','park','swap','cricket','reset']);
+const ACTS=new Set(['choice','close','use','bell','lock','gest','pin','park','swap','cricket','reset','eye','ask','power']);
 export const cleanName=(s:unknown)=>String(s??'').replace(/[^\p{L}\p{N} .'’-]/gu,'').trim().slice(0,16)||'Rider';
 export const cleanLook=(l:any):Look=>({fit:Math.max(0,Math.min(3,l?.fit|0)),decor:Math.max(0,Math.min(3,l?.decor|0))});
 /** Returns false when the rider's connection is too backed up to take a snapshot. */
@@ -11,7 +14,7 @@ export interface Seat { token:string; send:Send|null; sent:Record<string,string>
 const round=(_k:string,v:any)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v;
 export class Room {
   w:World; seats:(Seat|null)[]=[null,null]; acc=0; net=0; idle=0; touched=Date.now(); giftSaved=false;
-  constructor(public code:string,look:Look,name:string,gift:GiftSeed|null){ this.w=new World('coop',[cleanName(name),'Friend'],[look,{fit:1,decor:0}],gift); }
+  constructor(public code:string,look:Look,name:string,gift:GiftSeed|null,public edition:Edition='first'){ this.w=new (edition==='guest'?GuestWorld:World)('coop',[cleanName(name),'Friend'],[look,{fit:1,decor:0}],gift); }
   /** Your old seat if the token matches, then a free one, then one whose rider is gone: a friend who comes back in a new tab has a new token, and the code is the key. Returns -1 when two riders are connected. */
   join(token:string,name:string,look:Look,send:Send,gift:boolean){
     let i=this.seats.findIndex(s=>s?.token===token); const back=i>=0; if(i<0) i=this.seats.findIndex(s=>!s); if(i<0) i=this.seats.findIndex(s=>!s!.send); if(i<0) return -1; const fresh=!this.seats[i];

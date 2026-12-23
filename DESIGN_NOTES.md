@@ -9,6 +9,28 @@
 - **Cricket is always labelled an NPC** and never stands in silently for a missing friend.
 - **Gifts have honest origins.** A solo gift comes from your own last ride or a camp. The hosted pool is used only when both riders opted in.
 
+## The guest version
+
+It asks one question: what if she had a mind, and the rules for such things were kept? Each rule had to become something you do, not something you read.
+
+| Idea in the working draft | What you do |
+|---|---|
+| A person answers for the machine, by name | Sign her tag before she moves |
+| It can always be switched off | Test the switch first. It works at any moment, even mid-show, and the show goes on |
+| People can tell when it's recording | A red light when her eye is open |
+| Some places keep no records | Shut her eye at the lanterns. The game logs nothing in there either |
+| It waits to be asked | She raises an arm. You choose whether to hear her |
+| Anyone can stop it | A stranger does, and she stops |
+| Consent is asked for, is specific, and can be withdrawn | The show and the postcard are separate questions. One person changes their mind |
+| Abstaining costs nothing | Tuck doesn't do the machine thing. Tuck gets cake |
+| It shouldn't replace what people do for each other | The last act is always the riders' hands. The packing is yours |
+
+- **Restraint is playable.** An eye shut all night still finishes the story, with a different show and postcard.
+- **A no never comes with a reason,** and the game never asks twice.
+- **The bikes don't wander.** Staging a chance meeting is what this version says not to do.
+- **What she is stays open.** Asked, she says people disagree and it isn't hers to settle.
+- **The drafts are not quoted and no contributor is named.** Ask before changing that.
+
 ## Expansion deck (not built)
 
 | Encounter | Tension and playable action |
