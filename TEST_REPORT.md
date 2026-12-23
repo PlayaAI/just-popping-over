@@ -2,7 +2,7 @@
 
 Everything ran on one Linux machine with Node 22 and headless Chromium using software graphics.
 
-**Two people have not yet played this over the real internet.** The bad connections below were simulated on one machine, and it has not run on the real server yet.
+**Two people have not yet played this over the real internet.** Scripted riders have finished it against the real server. The other bad connections below were simulated on one machine.
 
 ## Two riders, start to postcard
 
@@ -15,6 +15,7 @@ Two scripted riders played the whole story through the real server, using the ga
 | Far apart | Scenic way | about 185 ms | Passed |
 | Awful, with stalls | Short way | 300 ms and up, spikes over 700 ms | Passed. Visibly jerky |
 | Two real browser windows, key presses, two drops | Short way | about 220 ms | Passed |
+| **The real server**, through a private tunnel from a Mac, two drops | Short way | about 240 ms | Passed, but choppy. The Mac was heavily overloaded at the time |
 
 After every run both riders held the same postcard. In the first four, the ground was also checked empty and both riders had picked something up.
 
@@ -26,11 +27,14 @@ After every run both riders held the same postcard. In the first four, the groun
 | Game rules (`npm test`) | 26 of 26 passed |
 | Server and inbox (`npm run test:net`) | 10 of 10 passed |
 | Browser (`npm run test:browser`): co-op opening, full solo, suggestion booth | 3 of 3 passed, no page errors |
-| Behind real nginx with HTTPS | Co-op opening passed under a path (/octopus/). The booth passed at the top of a domain |
+| Behind real nginx, and behind Caddy with a copy of the live site's settings | Co-op opening and booth passed under a path, and the site's other pages answered as before |
 | Deploy script | Tested on a local Docker: deploy, status, rollback, refusing while someone rides, and putting the old version back when the new one is broken |
+
+One run got stuck when a rider mounted a bike. That was the test's fake bad connection delivering data out of order, which a real connection never does. It put 429 of 4,000 messages out of order before the fix and none after.
 
 ## Found and fixed in this round
 
+- An invite link could be ignored on a slow connection. The page asked the server whether two-player was available and gave up after 2.5 seconds, leaving the friend at the solo menu. The server now says so in the page itself, and the co-op browser test blocks that request to prove it.
 - A connection that died silently was never noticed. The screen stayed frozen for the 20 seconds the test waited. It now reconnects by itself after about 5 seconds.
 - In the finale, a rider without a planted lamp could not pick up the sequin a friend was lighting.
 - A friend who closed their tab was locked out of their own ride. The link now gives them their seat back.
@@ -42,7 +46,7 @@ After every run both riders held the same postcard. In the first four, the groun
 
 ## Not verified
 
-- Two people, two devices, the real internet, and the real server.
+- Two people on two devices over the real internet.
 - How long it takes people, or whether it's fun. The scripted riders take about 7 minutes without stopping. 15 to 20 is an estimate.
 - Frame rate on real graphics hardware.
 - Firefox, Safari, Edge, phones and touch controls.

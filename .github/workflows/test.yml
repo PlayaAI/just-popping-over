@@ -17,18 +17,23 @@ jobs:
       - run: npm test
       - run: npm run test:net
   browser:
+    name: Browser (${{ matrix.test }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { test: [coop, solo, booth] }   # one each: these machines have no graphics card
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
+      - run: npm run test:browser -- ${{ matrix.test }}
+        env: { SLOW: "4" }
       - if: failure()
         uses: actions/upload-artifact@v4
-        with: { name: screenshots, path: dist/shots }
+        with: { name: "screenshots-${{ matrix.test }}", path: dist/shots }
   two-riders:
     name: Two riders, start to postcard (${{ matrix.ride }})
     runs-on: ubuntu-latest
