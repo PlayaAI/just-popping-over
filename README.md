@@ -6,14 +6,14 @@ Two bikes, eight arms, one headlamp. A side-on pixel-art adventure for one rider
 
 ## Two versions
 
-| | First version | Guest version |
+| | First version | She Has a Mind Now (the guest version in the code) |
 |---|---|---|
 | Address on the server | `/` | `/guest/` |
 | Octavia | A wonderful contraption | Has a mind. Somebody signs for her |
 | Her eye | Always open | Shut until you open it, and shut where people keep no records |
 | Her show | Whatever happened on the way | Only what people agreed to |
 
-The guest version takes its rules from working drafts of the Burner AI Constitution and The Machine's Code. Nobody has adopted those drafts, and this is one reading of them. Lines are paraphrased, never quoted. The server explains both versions at `/versions`.
+She Has a Mind Now takes its rules from working drafts of the Burner AI Constitution and The Machine's Code. Nobody has adopted those drafts, and this is one reading of them. Lines are paraphrased, never quoted. The server explains both versions at `/versions`.
 
 No AI runs in either version.
 
