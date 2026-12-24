@@ -12,8 +12,8 @@ How Playa AI and a builder share a project. Use the same setup for the next one.
 **The rules**
 
 1. The builder is invited to Playa AI's repository, works on a branch there and opens a pull request. Nobody works in the copy, so the two can't drift apart.
-2. GitHub runs every test on the pull request. Merging to `main` makes it the next version.
-3. The deploy script ships `main` to the server, then copies the same commit to the builder's repository. The commit number is identical in all three places.
+2. GitHub runs every test on the pull request. Merging to `main` publishes it, once the tests pass there too.
+3. The server fetches the tested commit by itself. Running the deploy script then copies the same commit to the builder's repository. The commit number is identical in all three places.
 4. The copy is never overwritten by force. If someone did edit it, the script says so.
 
 **Why the copy isn't a GitHub fork.** GitHub deletes private forks when the original is deleted, or when their owner loses access to it ([GitHub's rules](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/what-happens-to-forks-when-a-repository-is-deleted-or-changes-visibility)). A builder who moved on would lose their own work. An independent copy survives. The cost is that pull requests can't come from it, which is why work happens on branches in Playa AI's repository.

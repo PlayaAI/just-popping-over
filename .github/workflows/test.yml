@@ -59,3 +59,32 @@ jobs:
           COMMIT=ci docker compose up -d --no-build
           for i in $(seq 20); do curl -fs localhost:9140/api/health && exit 0; sleep 1; done
           COMMIT=ci docker compose logs; exit 1
+
+  # Merged and tested, so it goes live: this moves the `live` branch, and the server fetches it within a minute, once nobody is riding.
+  # Only a push to main gets here, never a pull request. No key to the server is kept here.
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [rules-and-server, browser, two-riders, container]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: write }
+    env: { GH_TOKEN: "${{ github.token }}", HEALTH: "https://deep.playa-ai.org/games/popping/api/health" }
+    steps:
+      - name: Move the live branch here
+        id: move
+        run: |
+          state=$(gh api "repos/$GITHUB_REPOSITORY/compare/live...$GITHUB_SHA" -q .status)
+          if [ "$state" = behind ]; then echo "Something newer is already live."; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/live" -f sha="$GITHUB_SHA" -F force=false -q .object.sha
+      - name: Wait until the server runs it
+        if: steps.move.outputs.skip != '1'
+        run: |
+          for i in $(seq 96); do
+            now=$(curl -fsS -m 5 "$HEALTH" || true)
+            case "$now" in *"\"commit\":\"${GITHUB_SHA:0:12}\""*) echo "Live: $now"; exit 0;; esac
+            sleep 5
+          done
+          riding=$(sed -nE 's/.*"riding":([0-9]+).*/\1/p' <<< "$now")
+          if [ "${riding:-0}" -gt 0 ]; then echo "::notice::Not live yet: someone is riding. The server publishes it by itself when they finish."; exit 0; fi
+          echo "::error::The server is not running this version after 8 minutes. It keeps the last one that worked. Its publish.log says why."
+          exit 1
