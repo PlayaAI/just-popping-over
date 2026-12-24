@@ -64,19 +64,19 @@ Settings also has reduced motion, low flash, text size, separate volumes and mut
 
 ## How it ships
 
-`PlayaAI/just-popping-over` is the main repository. The server runs one known commit of its `main` branch, in its own container. The builder keeps a copy, updated on every deploy. `PLAYA_AI.md` explains the pattern.
+`PlayaAI/just-popping-over` is the main repository. The server runs one known commit of its `main` branch, in its own container. The builder keeps a copy of released versions. `PLAYA_AI.md` explains the pattern.
 
 1. Work on a branch and open a pull request. GitHub runs every test, including two riders playing the whole story, and builds the container.
-2. Merge to `main`.
-3. From a clone, on a computer signed in to both GitHub accounts and able to log in to the server:
+2. Merge to `main`. That publishes it: once the tests pass, GitHub moves the `live` branch, and the server fetches that within a minute. It waits while anyone is riding, and leaves changes to `compose.yml` to a person. To undo, revert on `main`. `/api/health` says which commit is running.
+3. Now and then, bring the builder's copy up to date. That still needs a computer signed in to both GitHub accounts and able to log in to the server. The same script shows and rolls back what is live, and can deploy if GitHub can't:
 
 ```
-./deploy/deploy.sh             # ship the latest main
+./deploy/deploy.sh             # update the builder's copy, and ship the latest main if it isn't live yet
 ./deploy/deploy.sh status      # which commit is live
 ./deploy/deploy.sh rollback    # back to the one before
 ```
 
-It refuses if GitHub's tests haven't passed, or if someone is mid-ride (`FORCE=1` overrides that). If the new version doesn't come up healthy, it puts the old one back by itself. **A deploy ends any ride in progress**, because rides live in memory. For the same reason, run one copy only.
+The script refuses if GitHub's tests haven't passed, or if someone is mid-ride (`FORCE=1` overrides that). If the new version doesn't come up healthy, it puts the old one back by itself. **A deploy ends any ride in progress**, because rides live in memory. For the same reason, run one copy only.
 
 4. Check it for real: `LIVE=https://deep.playa-ai.org/games/popping npm run test:live` plays the whole story against the live server. It takes about 7 minutes and needs Node 22.
 
